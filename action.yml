@@ -1,0 +1,48 @@
+name: TakeSix diagrams to HTML
+description: Build every .takesix.json diagram in the repository into a clickable HTML page, ready for GitHub Pages.
+author: vvapnik
+branding:
+  icon: grid
+  color: blue
+
+inputs:
+  path:
+    description: Folder to search for diagrams.
+    default: .
+  pattern:
+    description: File name ending that marks a diagram.
+    default: .takesix.json
+  output:
+    description: Folder to write the HTML pages to. Upload it with actions/upload-pages-artifact.
+    default: _site
+  index:
+    description: Write an index.html that lists all diagrams ("true" or "false").
+    default: 'true'
+  title:
+    description: Title of the index page. Default is the repository name.
+    default: ''
+  version:
+    description: Version or range of @takesix/react that builds the pages.
+    default: '1'
+
+outputs:
+  count:
+    description: Number of diagrams built.
+    value: ${{ steps.build.outputs.count }}
+  output:
+    description: The folder with the pages.
+    value: ${{ steps.build.outputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - id: build
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/build.mjs"
+      env:
+        TAKESIX_ROOT: ${{ inputs.path }}
+        TAKESIX_PATTERN: ${{ inputs.pattern }}
+        TAKESIX_OUTPUT: ${{ inputs.output }}
+        TAKESIX_INDEX: ${{ inputs.index }}
+        TAKESIX_TITLE: ${{ inputs.title }}
+        TAKESIX_VERSION: ${{ inputs.version }}

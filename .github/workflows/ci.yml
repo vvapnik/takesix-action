@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the TakeSix CLI for the tests
+        run: npm install --prefix "$RUNNER_TEMP/cli" --no-save @takesix/react@1
+      - run: npm test
+        env:
+          TAKESIX_CLI: ${{ runner.temp }}/cli/node_modules/@takesix/react/dist/cli.js
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: diagrams
+        uses: ./
+        with:
+          path: examples
+      - name: Check the result
+        run: |
+          test "${{ steps.diagrams.outputs.count }}" = 2
+          test -f _site/index.html
+          test -f _site/architecture.html
+          test -f _site/data-model.html
